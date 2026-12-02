@@ -1,0 +1,439 @@
+/* =========================================================
+   CAPITA — Responsive layer (loaded after style.css)
+   One place for everything about phones and touch.
+   Breakpoints: 1100 (tablet landscape) · 820 (phone/tablet shell)
+                600 (phone) · 380 (small phone)
+   ========================================================= */
+
+/* ---------- Everywhere: small fixes that were missing ---------- */
+:root{
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --tabbar-h: 62px;
+  --font-display: "Clash Display", "Outfit", system-ui, sans-serif;
+}
+html{ -webkit-text-size-adjust:100%; }
+body{ -webkit-tap-highlight-color:transparent; }
+body.sheet-open{ overflow:hidden; }
+.app-container{ height:100vh; height:100dvh; }
+
+/* Buttons need their own positioning context, otherwise the shine and ripple spread across the whole card. */
+.btn{ position:relative; overflow:hidden; }
+
+/* Grid and flex children must be allowed to shrink, or long content pushes the layout wider than its card. */
+.form-row > *, .form-group > *, .about-grid > *, .about-facts > *, .about-heading > *, .settings-container > *, .dashboard-grid > *{ min-width:0; }
+.about-facts strong, .about-grid span{ overflow-wrap:anywhere; }
+
+/* `display:flex` on .chart-empty was overriding the hidden attribute, so the empty message always showed over the chart. */
+.chart-empty[hidden], .empty-message[hidden]{ display:none; }
+.chart-mode-btn{ display:grid; place-items:center; }
+.chart-mode-btn svg{ width:18px; height:18px; display:block; }
+
+.nav-icon svg, .topbar-icon svg{ width:20px; height:20px; display:block; }
+.nav-icon{ display:grid; place-items:center; }
+.nav-text .t-short{ display:none; }
+
+.topbar-brand{ flex-direction:row; align-items:center; gap:10px; }
+.topbar-brand-text{ display:flex; flex-direction:column; align-items:flex-start; }
+.topbar-mark{ display:none; width:34px; height:34px; object-fit:contain; flex:none; }
+.sheet-backdrop{ display:none; }
+.fab{ display:none; }
+
+.notification{ display:flex; align-items:center; gap:14px; color:#06110B; font-weight:600; }
+.notification-error{ color:#1a0505; }
+.notification-action{
+  border:0; border-radius:8px; padding:6px 12px; margin:-4px -8px -4px 0;
+  background:rgba(6,17,11,.16); color:inherit; font:700 .85rem var(--font-body); cursor:pointer;
+}
+
+/* ---------- Add / edit sheet (dialog) ---------- */
+dialog.sheet{
+  margin:auto; padding:0; border:1px solid var(--border-color); border-radius:20px;
+  width:min(460px, calc(100vw - 32px)); max-height:min(90dvh, 720px);
+  background:var(--surface); color:var(--text-primary); box-shadow:var(--shadow-lg);
+  overflow:hidden;
+}
+dialog.sheet[open]{ display:flex; flex-direction:column; animation:sheetIn .22s ease-out both; }
+dialog.sheet::backdrop{ background:rgba(3,6,8,.66); animation:fadeIn .2s ease-out both; }
+@keyframes sheetIn{ from{ opacity:0; transform:translateY(14px) scale(.985); } to{ opacity:1; transform:none; } }
+@keyframes fadeIn{ from{ opacity:0; } to{ opacity:1; } }
+
+.sheet-form{ display:flex; flex-direction:column; min-height:0; flex:1; }
+.sheet-grab{ display:none; width:40px; height:4px; border-radius:4px; background:var(--border-color); margin:10px auto 0; flex:none; }
+.sheet-head{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:18px 20px 4px; flex:none; }
+.sheet-head h3, .sheet-confirm h3{ font:700 1.2rem var(--font-display); letter-spacing:-.01em; }
+.sheet-close{
+  width:36px; height:36px; border:1px solid var(--border-color); border-radius:50%;
+  background:var(--surface-alt); color:var(--text-secondary); font-size:1.3rem; line-height:1; cursor:pointer;
+}
+.sheet-body{ display:flex; flex-direction:column; gap:14px; padding:14px 20px 8px; overflow-y:auto; overscroll-behavior:contain; min-height:0; }
+.sheet-confirm .sheet-body{ padding-top:18px; }
+.sheet-confirm p{ color:var(--text-secondary); font-size:.95rem; line-height:1.55; }
+.sheet-actions{ display:grid; grid-template-columns:1fr 1.4fr; gap:10px; padding:12px 20px calc(18px + var(--safe-bottom)); flex:none; }
+.sheet-actions .btn{ text-transform:none; letter-spacing:0; font-size:1rem; min-height:48px; }
+.sheet-confirm .sheet-actions{ grid-template-columns:1fr 1fr; }
+
+.field{ display:flex; flex-direction:column; gap:6px; min-width:0; }
+.field > span{ font-size:.8rem; font-weight:600; color:var(--text-secondary); }
+.field input, .field select{
+  width:100%; min-height:48px; padding:11px 13px; border:1px solid var(--border-color); border-radius:12px;
+  background:var(--bg-tertiary); color:var(--text-primary); font:500 1rem var(--font-body);
+}
+.field input:focus, .field select:focus{ outline:none; border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 16%,transparent); }
+.field-row{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+
+.seg{ display:grid; grid-template-columns:1fr 1fr; gap:6px; padding:4px; border:1px solid var(--border-color); border-radius:14px; background:var(--bg-tertiary); min-width:0; }
+.seg label{ position:relative; display:block; }
+.seg input{ position:absolute; opacity:0; inset:0; margin:0; }
+.seg span{ display:grid; place-items:center; min-height:44px; border-radius:10px; font-weight:600; color:var(--text-secondary); transition:background .15s, color .15s; }
+.seg input:checked + span{ background:var(--accent); color:#06110B; }
+.seg input:focus-visible + span{ outline:2px solid var(--accent-light); outline-offset:2px; }
+.sheet-error{ color:var(--danger); font-size:.9rem; font-weight:600; }
+
+/* Keep the real cursor inside dialogs (the custom cursor sits below the top layer). */
+@media (pointer:fine){
+  dialog.sheet, dialog.sheet *{ cursor:auto; }
+  dialog.sheet button, dialog.sheet select, dialog.sheet label, dialog.sheet input[type="radio"]{ cursor:pointer; }
+  dialog.sheet input[type="text"], dialog.sheet input[type="number"]{ cursor:text; }
+}
+
+/* View change on phones: a short fade, never a slide. */
+.view.view-fade{ animation:fadeIn .18s ease-out both; }
+
+/* ---------- Tablet landscape ---------- */
+@media (max-width:1100px){
+  .calculator-layout{ grid-template-columns:1fr; }
+}
+
+/* =========================================================
+   PHONE SHELL  (≤ 820px)
+   ========================================================= */
+@media (max-width:820px){
+  html{ font-size:16px; }
+  body{ font-size:16px; }
+
+  /* One scrolling page; the tab bar and header are fixed to the screen. */
+  .app-container{ display:block; height:auto; min-height:100dvh; }
+  .main-content{
+    overflow:visible; padding:0 16px calc(var(--tabbar-h) + var(--safe-bottom) + 92px);
+    padding-left:max(16px, env(safe-area-inset-left)); padding-right:max(16px, env(safe-area-inset-right));
+  }
+
+  /* Header: one bar only, with the logo mark. */
+  .app-topbar{
+    position:sticky; top:0; z-index:80; margin:0 -16px 8px; min-height:0;
+    padding:calc(8px + var(--safe-top)) 16px 8px; border-bottom:1px solid var(--border-light);
+    background:color-mix(in srgb,var(--bg-primary) 94%,transparent);
+  }
+  .topbar-mark{ display:block; }
+  .topbar-brand{ padding:2px 4px 2px 0; min-height:44px; min-width:0; }
+  .topbar-brand-name{ font-size:1.3rem; }
+  .topbar-brand-sub{ font-size:.75rem; white-space:nowrap; }
+  .topbar-actions{ gap:6px; flex:none; }
+  .topbar-icon{ width:44px; height:44px; }
+  .topbar-badge{ top:0; right:0; min-width:18px; height:18px; font-size:.7rem; }
+
+  /* Bottom tab bar (the old sidebar). */
+  .sidebar{
+    position:fixed; left:0; right:0; bottom:0; top:auto; z-index:60; width:100%; height:auto;
+    padding:6px max(8px, env(safe-area-inset-right)) calc(6px + var(--safe-bottom)) max(8px, env(safe-area-inset-left));
+    flex-direction:row; overflow:visible; border:0; border-top:1px solid var(--border-color);
+    background:color-mix(in srgb,var(--surface) 97%,#000); background-image:none;
+    box-shadow:0 -10px 28px rgba(0,0,0,.38);
+  }
+  .sidebar .logo-home{ display:none; }
+  .nav{ flex:1; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:2px; margin:0; overflow:visible; }
+  .nav-link{
+    flex-direction:column; justify-content:center; gap:3px; min-width:0; min-height:var(--tabbar-h);
+    padding:6px 2px; border-radius:12px; font-size:.75rem; font-weight:600; background:transparent; color:var(--text-secondary);
+  }
+  .nav-link::after{ display:none; }
+  .nav-link::before{
+    left:50%; top:0; width:0; height:3px; border-radius:0 0 3px 3px; transform:translateX(-50%);
+    background:var(--accent); transition:width .2s ease; z-index:auto;
+  }
+  .nav-link.active{ background:transparent; color:var(--accent-light); }
+  .nav-link.active::before{ width:28px; }
+  .nav-text .t-full{ display:none; }
+  .nav-text .t-short{ display:inline; }
+  .nav-link span:last-child{ font-size:.75rem; overflow:visible; text-overflow:clip; }
+  .nav-icon svg{ width:22px; height:22px; }
+
+  /* Add button, only on views where adding fits. */
+  .fab{
+    display:inline-flex; align-items:center; gap:8px; position:fixed; z-index:55;
+    right:max(16px, env(safe-area-inset-right)); bottom:calc(var(--tabbar-h) + var(--safe-bottom) + 14px);
+    height:52px; padding:0 20px 0 16px; border:0; border-radius:26px;
+    background:var(--accent); color:#06110B; font:700 1rem var(--font-body);
+    box-shadow:0 10px 26px rgba(0,230,118,.32), 0 2px 6px rgba(0,0,0,.4); cursor:pointer;
+  }
+  .fab svg{ width:22px; height:22px; }
+  body[data-view="calculator"] .fab, body[data-view="settings"] .fab, body.sheet-open .fab{ display:none; }
+
+  /* Headers and page rhythm */
+  .view-header{ min-height:0; margin-bottom:16px; padding:10px 0 4px; background-image:none; }
+  .view-header h2{ font-size:1.7rem; margin-bottom:4px; }
+  .view-header .eyebrow, .header-visual{ display:none; }
+  .subtitle{ font-size:.95rem; }
+  .app-footer{ flex-direction:column; gap:4px; font-size:.8rem; }
+
+  /* Dashboard */
+  .stats-grid{ grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-bottom:16px; }
+  .stat-card{ flex-direction:column; align-items:flex-start; gap:8px; padding:14px; }
+  .stat-icon{ width:38px; height:38px; font-size:1.2rem; }
+  .stat-label{ font-size:.75rem; }
+  .stat-amount{ font-size:clamp(1.05rem, 5.2vw, 1.3rem); }
+  .pulse-section{ display:none; }
+  .quick-add-card{ display:none; }   /* replaced by the Add button and sheet */
+  .dashboard-grid{ grid-template-columns:1fr; gap:14px; }
+  .card{ padding:16px; border-radius:16px; }
+  .chart-container{ height:280px; min-height:0; }
+
+  /* Ledger controls (full ledger cards come in the next phase) */
+  .tx-controls{ grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  .tx-controls > *{ min-width:0; width:100%; }
+  .tx-controls .search-input, .tx-controls .filter-group{ grid-column:1 / -1; }
+  .transaction-transfer-grid{ gap:10px; margin:6px 0 0; }
+  /* The list comes first; download and upload cards move below it. */
+  #transactionsView.active{ display:flex; flex-direction:column; }
+  #transactionsView .view-header{ order:0; }
+  #transactionsView .tx-controls{ order:1; }
+  #transactionsView .table-container{ order:2; }
+  #transactionsView .transaction-transfer-grid{ order:3; }
+
+  /* Tables: stack each row as a card so Edit and Delete are always in reach. */
+  .table-container{ overflow:visible; background:transparent; border:0; box-shadow:none; }
+  #txTable, #txTable tbody{ display:block; }
+  #txTable thead{ display:none; }
+  #txTable tbody tr{
+    display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"desc amt" "date act" "cat act";
+    gap:2px 12px; align-items:center; margin-bottom:10px; padding:12px 14px;
+    background:var(--surface); border:1px solid var(--border-color); border-radius:14px;
+  }
+  #txTable td{ padding:0; border:0; font-size:.95rem; min-width:0; }
+  #txTable td:nth-child(1){ grid-area:date; color:var(--text-tertiary); font-size:.8rem; }
+  #txTable td:nth-child(2){ grid-area:desc; font-weight:600; overflow-wrap:anywhere; }
+  #txTable td:nth-child(3){ grid-area:cat; }
+  #txTable td:nth-child(4){ grid-area:amt; text-align:right; font-family:var(--font-mono); font-weight:700; white-space:nowrap; }
+  #txTable td:nth-child(5){ grid-area:act; text-align:right; white-space:nowrap; }
+  #txTable td.right, #txTable td.center{ text-align:inherit; }
+  .cat-tag{ font-size:.75rem; }
+  .empty-message{ padding:28px 12px; }
+
+  /* Analytics, calculator, settings */
+  .cash-flow-header{ gap:14px; }
+  .cash-flow-chart-wrap{ height:300px; }
+  .calculator-form{ grid-template-columns:1fr; }
+  .calculator-swap{ width:100%; }
+  .settings-container{ gap:14px; }
+  .about-heading{ flex-direction:column; }
+  .about-card, .info-card{ background-image:none; }
+
+  /* Menus from the header become bottom sheets. */
+  .app-topbar .topbar-popover, .app-topbar .profile-popover{
+    position:fixed; left:0; right:0; bottom:0; top:auto; width:100%; max-height:82dvh; overflow-y:auto;
+    padding:22px 16px calc(16px + var(--safe-bottom)); border-radius:22px 22px 0 0; border-bottom:0;
+    transform:translateY(100%); transform-origin:bottom; transition:transform .24s cubic-bezier(.22,.61,.36,1), opacity .2s ease; opacity:1;
+    z-index:2;
+  }
+  .app-topbar .topbar-popover.panel-open{ transform:translateY(0); }
+  .app-topbar .topbar-popover::before{
+    content:""; position:absolute; top:8px; left:50%; width:40px; height:4px; margin-left:-20px; border-radius:4px; background:var(--border-color);
+  }
+  .popover-close{ width:44px; height:44px; font-size:1.3rem; }
+  .global-search-results, .notification-list{ max-height:50dvh; }
+  .app-topbar:has(.topbar-popover:not([hidden])) .sheet-backdrop{
+    display:block; position:fixed; inset:0; z-index:-1; background:rgba(3,6,8,.66); animation:fadeIn .2s ease-out both;
+  }
+
+  /* Toasts sit above the tab bar, centred. */
+  .notification{
+    top:auto; right:auto; left:50%; width:max-content; max-width:calc(100vw - 32px);
+    bottom:calc(var(--tabbar-h) + var(--safe-bottom) + 82px); transform:translateX(-50%); animation:toastUp .22s ease-out both;
+  }
+  body:has(.topbar-popover:not([hidden])) .notification{ display:none; }
+  @keyframes toastUp{ from{ opacity:0; transform:translate(-50%,10px); } to{ opacity:1; transform:translate(-50%,0); } }
+
+  /* Bottom sheet for the add / edit / confirm dialogs. */
+  dialog.sheet{
+    margin:auto 0 0; width:100%; max-width:none; max-height:92dvh; border-width:1px 0 0; border-radius:22px 22px 0 0;
+  }
+  dialog.sheet[open]{ animation:sheetUp .26s cubic-bezier(.22,.61,.36,1) both; }
+  .sheet-grab{ display:block; }
+  .sheet-head{ padding-top:10px; }
+  @keyframes sheetUp{ from{ transform:translateY(100%); } to{ transform:none; } }
+
+  /* Lighter rendering: no blur or drifting blobs, and a CSS grid in place of the 1600px PNG. */
+  .card, .visual-card, .topbar-popover{ backdrop-filter:none; -webkit-backdrop-filter:none; }
+  body::before{ display:none; }
+  body::after{ font-size:clamp(1.2rem, 7vw, 2.4rem); }
+
+  /* Type floor: nothing below 12px, inputs at 16px so iOS never zooms. */
+  .popover-kicker, .section-kicker, .cash-flow-kicker, .calculator-kicker, .pulse-kicker,
+  .calculator-result-label, .info-badge, .about-badge, .about-brand-slogan, .about-brand-name,
+  .about-footer-note, .about-footer-note strong, .rate-list strong, .rate-list div,
+  .notification-item small, .notification-item strong, .global-search-item small, .global-search-item strong,
+  .global-search-item b, .profile-meta span, .profile-meta strong, .profile-card-head span,
+  .about-grid span, .about-grid strong, .about-facts span, .about-facts strong, .about-note,
+  .transfer-copy p, .transfer-file-name, .cash-flow-description, .cash-flow-legend, .cash-flow-range,
+  .calculator-rate, .calculator-rate-source, .calculator-info small, .calculator-info > p, .calculator-field,
+  .popover-empty, .legend-swatch + *, .chart-empty, .visual-card-label{ font-size:max(.75rem, 12px) !important; }
+  .about-note, .transfer-copy p, .calculator-info > p{ font-size:.85rem !important; }
+  input:not([type="checkbox"]):not([type="radio"]), select, textarea{ font-size:16px !important; }
+}
+
+/* =========================================================
+   PHONE  (≤ 600px)
+   ========================================================= */
+@media (max-width:600px){
+  .view-header h2{ font-size:1.5rem; }
+  .card{ padding:14px; }
+  .form-row{ grid-template-columns:1fr; }
+  .cash-flow-chart-wrap{ height:280px; }
+  .cash-flow-actions{ width:100%; }
+  .cash-flow-mode, .cash-flow-range{ flex:1 1 30%; justify-content:center; }
+  .cash-flow-range{ flex-basis:46%; }
+  .transaction-transfer-card{ padding:14px; }
+  .transfer-actions-wide .btn{ flex:1 1 40%; }
+  .calculator-card{ padding:16px; }
+  #calcResult{ font-size:1.7rem; overflow-wrap:anywhere; }
+  .rate-list{ grid-template-columns:1fr 1fr; }
+}
+
+/* =========================================================
+   SMALL PHONE  (≤ 380px)
+   ========================================================= */
+@media (max-width:380px){
+  .main-content{ padding-left:max(12px, env(safe-area-inset-left)); padding-right:max(12px, env(safe-area-inset-right)); }
+  .app-topbar{ margin-left:-12px; margin-right:-12px; padding-left:12px; padding-right:12px; }
+  .topbar-brand-sub{ display:none; }
+  .topbar-icon{ width:42px; height:42px; }
+  .stat-card{ padding:12px; }
+  .field-row{ grid-template-columns:1fr; }
+  .sheet-body, .sheet-head{ padding-left:16px; padding-right:16px; }
+  .sheet-actions{ padding-left:16px; padding-right:16px; }
+}
+
+/* =========================================================
+   TOUCH  (any screen that has no hover)
+   ========================================================= */
+@media (hover:none){
+  .card:hover, .stat-card:hover, .pulse-card:hover, .about-grid > div:hover, .btn-primary:hover, .btn-ghost:hover,
+  .topbar-brand:hover, .global-search-item:hover, .cash-flow-mode:hover{ transform:none; }
+  .card:hover, .stat-card:hover, .pulse-card:hover{ border-color:var(--border-color); box-shadow:var(--shadow-sm); }
+  .card:hover::after{ transform:none; }
+  .btn::after, .btn-primary::before{ display:none; }
+}
+@media (pointer:coarse){
+  .btn, .btn-ghost, .filter-btn, .cash-flow-mode, .chart-mode-btn, .edit-btn, .del-btn, .popover-close{ min-height:44px; }
+  .chart-mode-btn{ width:44px; }
+  .edit-btn, .del-btn{ min-width:44px; margin:0 0 0 6px; }
+  .filter-btn{ padding:10px; font-size:.9rem; }
+  .cash-flow-range select{ min-height:32px; }
+  .search-input, .date-input, .setting-group select, .calculator-field input, .calculator-field select{ min-height:48px; }
+  .setting-group input[type="checkbox"]{ width:22px; height:22px; vertical-align:middle; }
+}
+
+@media (prefers-reduced-motion: reduce){
+  dialog.sheet[open], .view.view-fade, .notification, dialog.sheet::backdrop{ animation:none !important; }
+  .app-topbar .topbar-popover{ transition:none; }
+}
+
+/* =========================================================
+   PHASE 3 + 4  (screens, polish)
+   ========================================================= */
+/* Legend swatches now match the colours the cash-flow chart really draws. */
+.legend-swatch.planned{ background:#a78bfa; }
+.legend-swatch.earned{ background:#5eead4; }
+.legend-swatch.planned-line{ background:#c4b5fd; }
+.legend-swatch.earned-line{ background:#f9a8d4; }
+
+/* Desktop keeps the old layout: the new toggles and row emoji stay hidden, the wrapped dates behave as before. */
+.collapse-toggle, .row-emoji{ display:none; }
+.tx-dates{ display:contents; }
+.calculator-swap svg{ width:18px; height:18px; margin-right:6px; vertical-align:-4px; }
+
+@media (max-width:820px){
+  /* Collapsible sections: Filters, Backup, About */
+  .collapse-toggle{
+    display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:44px; padding:0 14px;
+    font:600 .95rem var(--font-body); color:var(--text-primary); background:var(--surface);
+    border:1px solid var(--border-color); border-radius:12px; cursor:pointer;
+  }
+  .ct-chev{ width:18px; height:18px; flex:none; transition:transform .2s ease; }
+  .collapsible.open > .collapse-toggle .ct-chev{ transform:rotate(180deg); }
+  .collapsible:not(.open) > .collapse-body{ display:none; }
+
+  /* Ledger: sticky search, chips, dates tucked under Filters, backup at the bottom */
+  #txControls{
+    position:sticky; top:calc(var(--safe-top) + 61px); z-index:30; display:grid; grid-template-columns:minmax(0,1fr) auto;
+    gap:8px; margin:0 -16px 12px; padding:8px 16px 10px; background:var(--bg-primary); border-bottom:1px solid var(--border-light);
+  }
+  #txControls .search-input{ grid-column:1 / -1; order:0; }
+  #txControls .filter-group{ grid-column:1; order:1; display:flex; gap:6px; width:auto; margin:0; padding:0; background:none; border:0; }
+  #txControls .filter-btn{
+    min-height:44px; padding:0 14px; border-radius:22px; background:var(--surface);
+    border:1px solid var(--border-color); color:var(--text-secondary); font-size:.9rem;
+  }
+  #txControls .filter-btn.active{ background:var(--accent); border-color:var(--accent); color:#06110B; }
+  #txControls .filters-toggle{ grid-column:2; order:2; width:auto; justify-content:center; padding:0 12px; }
+  #txControls .filters-toggle.has-value::after{ content:""; width:8px; height:8px; border-radius:50%; background:var(--accent); }
+  #txControls .tx-dates{ grid-column:1 / -1; order:3; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  #txControls.open > .tx-dates{ display:grid; }
+  #transactionsView .backup-box{ order:3; margin-top:6px; }
+  .backup-box > .collapse-body{ padding-top:10px; }
+  .backup-box > .collapse-toggle{ width:100%; }
+
+  /* Ledger rows: emoji and description, then date, category, amount on the right */
+  .row-emoji{ display:inline-block; font-size:1.15rem; line-height:1; }
+  #txTable td:nth-child(2){ display:flex; align-items:center; gap:8px; }
+  .cat-tag .ce{ display:none; }
+  #txTable td.right, #txTable td.center{ text-align:right; }
+
+  /* Calculator: result first, then the fields with a round Swap button between From and To */
+  .calculator-card{ display:flex; flex-direction:column; }
+  .calculator-heading{ order:0; }
+  .calculator-result{ order:1; margin:14px 0 18px; }
+  .calculator-form{ order:2; grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr); gap:10px 6px; align-items:end; }
+  .calculator-form > .calculator-field:first-child{ grid-column:1 / -1; }
+  .calculator-actions-row{ order:3; }
+  .calculator-swap{ width:44px; height:44px; padding:0; border-radius:50%; justify-content:center; }
+  .calculator-swap svg{ margin:0; vertical-align:middle; }
+  .calculator-swap .swap-txt{ display:none; }
+  .calculator-form .calculator-field select{ padding-left:12px; padding-right:30px; background-position:right 10px center; text-overflow:clip; }
+
+  /* Settings: one column, About collapsed until asked for */
+  .settings-container{ display:grid; grid-template-columns:minmax(0,1fr); }
+  .about-card:not(.open) > :not(.about-heading):not(.collapse-toggle){ display:none; }
+  .about-card:not(.open) .about-heading-meta{ display:none; }
+  .about-toggle{ width:100%; margin:12px 0; }
+  .setting-group .btn{ min-height:44px; }
+  .setting-group input[type="checkbox"]{ accent-color:var(--accent); width:20px; height:20px; vertical-align:-4px; margin-right:8px; }
+
+  /* Polish: a CSS graph-paper grid in place of the 1600px PNG, and no long row stagger */
+  .view-header{
+    background-image:linear-gradient(rgba(167,139,250,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(167,139,250,.05) 1px,transparent 1px);
+    background-size:24px 24px;
+  }
+  #txTable tbody tr{ animation-delay:0s !important; }
+}
+
+/* Short screens (a phone on its side): the bars would eat the page, so shrink them. */
+@media (max-width:950px) and (max-height:500px) and (orientation:landscape){
+  .fab span{ display:none; } .fab{ padding:0; width:52px; justify-content:center; }
+  .nav-link{ min-height:44px; flex-direction:row; gap:6px; }
+  :root{ --tabbar-h:48px; }
+  #txControls{ position:static; }
+}
+
+@media (max-width:380px){
+  .calculator-card{ padding:12px; }
+  .calculator-form{ gap:10px 4px; }
+}
+
+/* Very narrow phones (320px): two selects side by side clip "USD ($)", so stack From, Swap and To. */
+@media (max-width:340px){
+  .calculator-form{ grid-template-columns:minmax(0,1fr); gap:10px; }
+  .calculator-swap{ justify-self:center; }
+  .calculator-swap svg{ transform:rotate(90deg); }
+}

@@ -1,0 +1,14 @@
+CAPITA V3 PERSONAL PWA — UPGRADE NOTES
+
+- Kept the existing Capita dark theme, branding, navigation, transaction screens, charts, exports/imports, and responsive layout.
+- Removed auto-seeding of demo transactions; new installations start with an empty INR ledger.
+- Added safe cleanup of the exact old bundled demo rows while preserving other saved transactions.
+- Fixed clear-all so an empty ledger stays empty after reload.
+- Added automatic previous-ledger recovery snapshot and Restore Last Backup action.
+- Made the currency-symbol setting update all displayed totals.
+- Added daily reference-rate retrieval via Frankfurter, with per-device saved rates for offline estimates.
+- Replaced preset planned/earned cash-flow figures and the static +18.4% claim with real transaction-derived presentation.
+- Added PWA metadata, service-worker caching, install helper, Windows localhost launcher, and device installation documentation.
+- Added explicit notes about local-only storage, manual data transfer, currency formatting, and regular backups.
+
+NOT INCLUDED: native Windows EXE / Android APK, login, backend, encrypted database, or automatic laptop/phone synchronization.
